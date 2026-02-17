@@ -123,15 +123,15 @@ See [spike-a4-quality-pipeline.md](./spike-a4-quality-pipeline.md).
 
 See [spike-a5-thread-extraction.md](./spike-a5-thread-extraction.md).
 
-**A5a:** Detect URL type — `/article/` → article pipeline, `/status/` → check if thread or article tweet.
+**A5a:** Detect URL type — `/article/` → article pipeline, `/status/` → check if thread or article tweet. Add `DetectURLType()` function alongside existing `ExtractArticleID()`.
 
-**A5b:** Fetch thread — walk self-reply chain via conversation endpoint, collect all tweets by same author in chronological order. ⚠️
+**A5b:** Fetch thread — `TweetDetail` GraphQL endpoint with `focalTweetId` variable. Response at `data.threaded_conversation_with_injections_v2` includes all ancestor tweets as `tweet-{id}` entries. Filter to self-replies by same author + matching `conversation_id_str`. Same auth (bearer token, `auth_token` + `ct0` cookies), same feature flags. Query ID from same JS bundles via `extractQueryID(jsBody, "TweetDetail")`. ✅
 
-**A5c:** Parse thread tweets into unified block model — tweet text → unstyled blocks, tweet media → atomic blocks, tweet metadata → headers. ⚠️
+**A5c:** Parse tweet content into block model — tweet `legacy.full_text` (or `note_tweet.text` for long tweets) split on newlines → `unstyled` blocks. Tweet `entities.urls` → LINK entities, `entities.user_mentions` → MENTION entities, `entities.hashtags` → HASHTAG entities (all using `indices` → `EntityRange`). `extended_entities.media[]` → MEDIA entities + `atomic` blocks. `note_tweet.richtext_tags` → `InlineStyleRange` (Bold → BOLD, Italic → ITALIC). New `Thread`/`Tweet` model types, reusing existing `Block`/`Entity`/`InlineStyleRange`/`EntityRange`. ✅
 
-**A5d:** Thread-specific HTML template — tweet cards with avatar, timestamp, text, media. Distinct from article prose layout. ⚠️
+**A5d:** Thread-specific Typst template — card-based layout with per-tweet cards (`#block()` with stroke border, `#grid()` for handle+timestamp+position, styled text for content, metrics row). Connector lines between cards. Dark mode: card stroke `rgb("#333")`, text colors match existing palette. No avatar images in V7.0 (text `@handle` badge instead). ✅
 
-**A5 status:** ⚠️ Spike needed. A5b–d have flagged unknowns (thread API, tweet content model, PDF layout). Once tweets are parsed into blocks, the rest of the pipeline (translation, rendering, validation) works unchanged.
+**A5 status:** ✅ Spike complete. All unknowns resolved. ~720 LOC of new code. Translation, image download, PDF compilation, validation all reuse existing pipeline. V7 implementation can proceed, recommended in three sub-slices (V7a: fetch+parse, V7b: render, V7c: polish+integration).
 
 ### A6: HTTP API server
 
