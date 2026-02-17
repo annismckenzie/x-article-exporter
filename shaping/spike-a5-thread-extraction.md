@@ -75,11 +75,11 @@ data.threaded_conversation_with_injections_v2.instructions[0].entries[]
 
 Each entry has an `entryId` and a `content` object:
 
-| Entry type | `entryId` pattern | Description |
-|---|---|---|
-| **TimelineItem** | `tweet-{id}` | Individual tweet (ancestors + focal tweet) |
-| **TimelineModule** | `conversationthread-{id}` | Reply thread group (other users' replies) |
-| **TimelineCursor** | `cursor-bottom-{id}` | Pagination cursor for loading more replies |
+| Entry type         | `entryId` pattern         | Description                                |
+| ------------------ | ------------------------- | ------------------------------------------ |
+| **TimelineItem**   | `tweet-{id}`              | Individual tweet (ancestors + focal tweet) |
+| **TimelineModule** | `conversationthread-{id}` | Reply thread group (other users' replies)  |
+| **TimelineCursor** | `cursor-bottom-{id}`      | Pagination cursor for loading more replies |
 
 **Response structure:**
 
@@ -135,16 +135,16 @@ This gives the complete self-reply chain — the "thread" — in chronological o
 
 **Key differences:**
 
-| Aspect | Article (Draft.js) | Tweet |
-|---|---|---|
-| Text source | `content_state.blocks[].text` | `legacy.full_text` or `note_tweet.text` |
-| Block types | 10+ types (headers, code, lists, quotes, atomic) | Just text (single block equivalent) |
-| Inline styles | `InlineStyleRanges` (BOLD, ITALIC, CODE, etc.) | `richtext_tags` (Bold, Italic only) — long tweets only |
-| Links | Entity map with LINK type | `entities.urls[]` with indices |
-| Images | Entity map with MEDIA/IMAGE type + `media_entities` | `extended_entities.media[]` |
-| Mentions | Entity map with MENTION type | `entities.user_mentions[]` with indices |
-| Hashtags | Entity map with HASHTAG type | `entities.hashtags[]` with indices |
-| Structure | Multi-block document | Single text blob per tweet |
+| Aspect        | Article (Draft.js)                                  | Tweet                                                  |
+| ------------- | --------------------------------------------------- | ------------------------------------------------------ |
+| Text source   | `content_state.blocks[].text`                       | `legacy.full_text` or `note_tweet.text`                |
+| Block types   | 10+ types (headers, code, lists, quotes, atomic)    | Just text (single block equivalent)                    |
+| Inline styles | `InlineStyleRanges` (BOLD, ITALIC, CODE, etc.)      | `richtext_tags` (Bold, Italic only) — long tweets only |
+| Links         | Entity map with LINK type                           | `entities.urls[]` with indices                         |
+| Images        | Entity map with MEDIA/IMAGE type + `media_entities` | `extended_entities.media[]`                            |
+| Mentions      | Entity map with MENTION type                        | `entities.user_mentions[]` with indices                |
+| Hashtags      | Entity map with HASHTAG type                        | `entities.hashtags[]` with indices                     |
+| Structure     | Multi-block document                                | Single text blob per tweet                             |
 
 ---
 
@@ -164,12 +164,12 @@ For long tweets, split `note_tweet.text` (or `legacy.full_text`) on newlines. Ea
 
 Tweet entities use `indices: [start, end]` which maps directly to `EntityRange{Offset: start, Length: end - start, Key: n}`.
 
-| Tweet entity | Maps to | Entity data |
-|---|---|---|
-| `urls[].expanded_url` | `Entity{Type: "LINK"}` | `{"url": expanded_url}` |
-| `user_mentions[]` | `Entity{Type: "MENTION"}` | `{"screenName": screen_name}` |
-| `hashtags[]` | `Entity{Type: "HASHTAG"}` | `{"hashtag": text}` |
-| `extended_entities.media[]` | `Entity{Type: "MEDIA"}` | `{"src": media_url_https}` |
+| Tweet entity                | Maps to                   | Entity data                   |
+| --------------------------- | ------------------------- | ----------------------------- |
+| `urls[].expanded_url`       | `Entity{Type: "LINK"}`    | `{"url": expanded_url}`       |
+| `user_mentions[]`           | `Entity{Type: "MENTION"}` | `{"screenName": screen_name}` |
+| `hashtags[]`                | `Entity{Type: "HASHTAG"}` | `{"hashtag": text}`           |
+| `extended_entities.media[]` | `Entity{Type: "MEDIA"}`   | `{"src": media_url_https}`    |
 
 **Rich text tags → inline style ranges:**
 
@@ -241,7 +241,7 @@ This allows `translate.TranslateArticle()` and `validate.ValidatePDF()` to work 
 ```
 ┌─────────────────────────────────────────────────┐
 │  Thread by Author Name (@handle)                │
-│  January 15, 2026 · 8 tweets                   │
+│  January 15, 2026 · 8 tweets                    │
 │─────────────────────────────────────────────────│
 │                                                 │
 │  ┌─────────────────────────────────────────┐    │
@@ -252,7 +252,7 @@ This allows `translate.TranslateArticle()` and `validate.ValidatePDF()` to work 
 │  │                                         │    │
 │  │  ♡ 142  ⟲ 23  💬 8  👁 1.2K            │    │
 │  └─────────────────────────────────────────┘    │
-│              │ (connector line)                  │
+│              │ (connector line)                 │
 │  ┌─────────────────────────────────────────┐    │
 │  │  @handle · 2:31 PM                  2/8 │    │
 │  │                                         │    │
@@ -262,7 +262,7 @@ This allows `translate.TranslateArticle()` and `validate.ValidatePDF()` to work 
 │  │  │         [image]                 │    │    │
 │  │  └─────────────────────────────────┘    │    │
 │  │                                         │    │
-│  │  ♡ 89  ⟲ 12  💬 3  👁 980              │    │
+│  │  ♡ 89  ⟲ 12  💬 3  👁 980               │    │
 │  └─────────────────────────────────────────┘    │
 │              │                                  │
 │  ┌─────────────────────────────────────────┐    │
@@ -373,48 +373,48 @@ To support `TweetDetail`, extend `ResolveQueryID` to accept the operation name, 
 
 ## Pipeline Reuse Analysis
 
-| Pipeline step | Reusable? | Notes |
-|---|---|---|
-| URL detection | **Extend** | `ExtractArticleID` already accepts `/status/` URLs. Add a `DetectURLType(url) → "article" \| "thread"` function. |
-| Query ID resolution | **Extend** | Add `TweetDetail` operation support to `ResolveQueryID` or add `ResolveThreadQueryID`. |
-| API client | **New function** | `FetchThread(ctx, tweetID, queryID, cfg)` — same auth, different variables and response path. |
-| Response parsing | **New function** | `ParseThread(data)` — parse `threaded_conversation_with_injections_v2` response, filter self-replies, map to `Thread` model. |
-| Tweet → blocks | **New function** | `parseTweetToBlocks(tweet)` — map tweet text + entities + richtext_tags to `[]Block` + `map[string]Entity`. |
-| Translation | **Reuse** | Flatten thread to Article-compatible form → `translate.TranslateArticle()` works unchanged. |
-| Image download | **Reuse** | `images.DownloadImages()` works on any Article with MEDIA entities in the entity map. |
-| HTML rendering | **New template** | Thread-specific HTML template with tweet cards. |
-| Typst rendering | **New function** | `renderTypstThread(thread, darkMode)` — card-based layout, reuses `renderTypstStyledText()` for tweet text. |
-| PDF compilation | **Reuse** | `PrintToPDF()` just compiles Typst → PDF. Works unchanged. |
-| Validation | **Reuse with tweaks** | `ValidatePDF()` works, but expected word count / title matching needs adjustment for thread structure. |
-| Pipeline orchestration | **Extend** | `pipeline.Run()` gains a branch: detect URL type → article path or thread path, then converge at render/validate. |
+| Pipeline step          | Reusable?             | Notes                                                                                                                        |
+| ---------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| URL detection          | **Extend**            | `ExtractArticleID` already accepts `/status/` URLs. Add a `DetectURLType(url) → "article" \| "thread"` function.             |
+| Query ID resolution    | **Extend**            | Add `TweetDetail` operation support to `ResolveQueryID` or add `ResolveThreadQueryID`.                                       |
+| API client             | **New function**      | `FetchThread(ctx, tweetID, queryID, cfg)` — same auth, different variables and response path.                                |
+| Response parsing       | **New function**      | `ParseThread(data)` — parse `threaded_conversation_with_injections_v2` response, filter self-replies, map to `Thread` model. |
+| Tweet → blocks         | **New function**      | `parseTweetToBlocks(tweet)` — map tweet text + entities + richtext_tags to `[]Block` + `map[string]Entity`.                  |
+| Translation            | **Reuse**             | Flatten thread to Article-compatible form → `translate.TranslateArticle()` works unchanged.                                  |
+| Image download         | **Reuse**             | `images.DownloadImages()` works on any Article with MEDIA entities in the entity map.                                        |
+| HTML rendering         | **New template**      | Thread-specific HTML template with tweet cards.                                                                              |
+| Typst rendering        | **New function**      | `renderTypstThread(thread, darkMode)` — card-based layout, reuses `renderTypstStyledText()` for tweet text.                  |
+| PDF compilation        | **Reuse**             | `PrintToPDF()` just compiles Typst → PDF. Works unchanged.                                                                   |
+| Validation             | **Reuse with tweaks** | `ValidatePDF()` works, but expected word count / title matching needs adjustment for thread structure.                       |
+| Pipeline orchestration | **Extend**            | `pipeline.Run()` gains a branch: detect URL type → article path or thread path, then converge at render/validate.            |
 
 **Estimated new code:**
 
-| Component | Estimated LOC | File |
-|---|---|---|
-| `FetchThread()` | ~60 | `internal/extract/client.go` |
-| Thread response types | ~80 | `internal/extract/parse_thread.go` |
-| `ParseThread()` | ~120 | `internal/extract/parse_thread.go` |
-| `parseTweetToBlocks()` | ~80 | `internal/extract/parse_thread.go` |
-| `Thread` / `Tweet` model | ~40 | `internal/model/thread.go` |
-| `renderTypstThread()` | ~150 | `internal/render/typst_thread.go` |
-| Thread HTML template | ~100 | `internal/render/html_thread.go` |
-| Pipeline thread branch | ~40 | `internal/pipeline/pipeline.go` |
-| URL type detection | ~20 | `internal/extract/article_id.go` |
-| Query ID extension | ~30 | `internal/extract/queryid.go` |
-| **Total** | **~720** | |
+| Component                | Estimated LOC | File                               |
+| ------------------------ | ------------- | ---------------------------------- |
+| `FetchThread()`          | ~60           | `internal/extract/client.go`       |
+| Thread response types    | ~80           | `internal/extract/parse_thread.go` |
+| `ParseThread()`          | ~120          | `internal/extract/parse_thread.go` |
+| `parseTweetToBlocks()`   | ~80           | `internal/extract/parse_thread.go` |
+| `Thread` / `Tweet` model | ~40           | `internal/model/thread.go`         |
+| `renderTypstThread()`    | ~150          | `internal/render/typst_thread.go`  |
+| Thread HTML template     | ~100          | `internal/render/html_thread.go`   |
+| Pipeline thread branch   | ~40           | `internal/pipeline/pipeline.go`    |
+| URL type detection       | ~20           | `internal/extract/article_id.go`   |
+| Query ID extension       | ~30           | `internal/extract/queryid.go`      |
+| **Total**                | **~720**      |                                    |
 
 ---
 
 ## Acceptance Criteria Check
 
-| Criterion | Status |
-|---|---|
-| The specific API endpoint(s) to fetch a complete thread | ✅ `TweetDetail` GraphQL endpoint, same auth |
-| The response format and how to identify all tweets in the chain | ✅ `threaded_conversation_with_injections_v2`, filter `tweet-*` entries by same author + conversation_id |
-| A mapping from tweet entities to the existing block model (or why a new model is needed) | ✅ New `Thread`/`Tweet` structs, but `Block`/`Entity`/`InlineStyleRange`/`EntityRange` reused. Tweet text/entities/richtext_tags map cleanly. |
-| A concrete Typst layout for thread PDFs | ✅ Card-based layout with header, per-tweet cards (stroke border, handle+timestamp, content, metrics), connector lines. Dark mode supported. |
-| What can reuse the existing pipeline and what needs new code | ✅ Translation, image download, PDF compilation, validation reused. New: fetch, parse, tweet→blocks, Typst thread template, HTML thread template. ~720 LOC. |
+| Criterion                                                                                | Status                                                                                                                                                      |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The specific API endpoint(s) to fetch a complete thread                                  | ✅ `TweetDetail` GraphQL endpoint, same auth                                                                                                                |
+| The response format and how to identify all tweets in the chain                          | ✅ `threaded_conversation_with_injections_v2`, filter `tweet-*` entries by same author + conversation_id                                                    |
+| A mapping from tweet entities to the existing block model (or why a new model is needed) | ✅ New `Thread`/`Tweet` structs, but `Block`/`Entity`/`InlineStyleRange`/`EntityRange` reused. Tweet text/entities/richtext_tags map cleanly.               |
+| A concrete Typst layout for thread PDFs                                                  | ✅ Card-based layout with header, per-tweet cards (stroke border, handle+timestamp, content, metrics), connector lines. Dark mode supported.                |
+| What can reuse the existing pipeline and what needs new code                             | ✅ Translation, image download, PDF compilation, validation reused. New: fetch, parse, tweet→blocks, Typst thread template, HTML thread template. ~720 LOC. |
 
 **Spike status: ✅ Complete.** All unknowns (A5b, A5c, A5d) are resolved. V7 implementation can proceed.
 
