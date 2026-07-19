@@ -7,8 +7,8 @@ The MCP (Model Context Protocol) server lets [Claude Code](https://docs.anthropi
 
 ## Prerequisites
 
-- X Article Exporter [installed](installation)
-- Auth credentials [configured](configuration)
+- X Article Exporter [installed](https://annismckenzie.github.io/x-article-exporter/docs/installation/)
+- Auth credentials [configured](https://annismckenzie.github.io/x-article-exporter/docs/configuration/)
 - Ollama (optional, for translation) running locally with `translategemma:12b`
 
 ## Setup
@@ -77,6 +77,27 @@ List PDF files in the configured output directory.
 Check if the Ollama translation service is available and the configured model is ready.
 
 **Example prompt:** "Can I translate articles right now?"
+
+## OpenClaw source discovery
+
+X Article Exporter handles the article preview and PDF export step. If an
+OpenClaw workflow first needs to find article URLs from search, monitors,
+webhooks, or reviewed account research, install
+[TweetClaw by Xquik](https://github.com/Xquik-dev/tweetclaw):
+
+```sh
+openclaw plugins install clawhub:@xquik/tweetclaw
+```
+
+Review the results, then pass only the selected article URL to
+`get_article_info` or `export_article`.
+
+Keep credentials separated: do not pass TweetClaw API keys, browser cookies, or
+raw account material into this MCP server. Review the selected URL in OpenClaw
+before exporting.
+
+Xquik is an independent third-party service. Not affiliated with X Corp.
+"Twitter" and "X" are trademarks of X Corp.
 
 ## MCP configuration
 
